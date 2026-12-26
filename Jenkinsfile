@@ -1,40 +1,49 @@
-```groovy
-node {
+pipeline {
 
-    stage('Checkout') {
-        echo 'Checking out source code from GitHub'
+    agent any
 
-        git branch: 'master',
-            url: 'https://github.com/Rahulmennon007/jenkins-devops.git'
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'master',
+                    url: 'https://github.com/Rahulmennon007/jenkins-devops.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh 'mvn package -DskipTests'
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.war',
+                                 fingerprint: true
+            }
+        }
     }
 
-    stage('Build') {
-        echo 'Building Java application'
+    post {
+        success {
+            echo 'Pipeline executed successfully!'
+        }
 
-        sh 'mvn clean compile'
-    }
-
-    stage('Test') {
-        echo 'Executing test cases'
-
-        sh 'mvn test'
-    }
-
-    stage('Package') {
-        echo 'Packaging application'
-
-        sh 'mvn package -DskipTests'
-    }
-
-    stage('Archive') {
-        echo 'Archiving WAR file'
-
-        archiveArtifacts artifacts: 'target/*.war',
-                         fingerprint: true
-    }
-
-    stage('Success') {
-        echo 'Jenkins pipeline executed successfully!'
+        failure {
+            echo 'Pipeline failed!'
+        }
     }
 }
-```
