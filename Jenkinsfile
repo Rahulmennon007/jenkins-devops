@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     stages {
@@ -32,7 +31,11 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('MySonarQube') {
-                    sh 'mvn sonar:sonar -Dsonar.projectKey=jenkins-devops'
+                    sh '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.3.0.6276:sonar \
+                        -Dsonar.projectKey=jenkins-devops \
+                        -Dsonar.projectName=jenkins-devops
+                    '''
                 }
             }
         }
