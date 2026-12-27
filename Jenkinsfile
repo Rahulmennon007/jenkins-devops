@@ -1,3 +1,4 @@
+
 pipeline {
 
     agent any
@@ -26,6 +27,14 @@ pipeline {
         stage('Package') {
             steps {
                 sh 'mvn package -DskipTests'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('MySonarQube') {
+                    sh 'mvn sonar:sonar -Dsonar.projectKey=jenkins-devops'
+                }
             }
         }
 
